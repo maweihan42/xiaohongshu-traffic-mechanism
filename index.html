@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <title>小红书流量机制 | 运营团队发布会版</title>
+  <meta name="description" content="一个发布会级单页：用专业克制的方式拆解小红书流量机制、爆款信号和运营动作。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="小红书流量机制">
+  <meta property="og:description" content="让内容被看见的系统：冷启动、标签、早期反馈、爆款飞轮与运营检查清单。">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-soft: #0b0b0d;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --dim: #6e6e73;
+      --line: rgba(255, 255, 255, 0.12);
+      --line-strong: rgba(255, 255, 255, 0.28);
+      --red: #ff2b45;
+      --red-soft: rgba(255, 43, 69, 0.16);
+      --cyan: #5ac8fa;
+      --green: #34c759;
+      --yellow: #ffd60a;
+      --panel: rgba(255, 255, 255, 0.055);
+      --panel-strong: rgba(255, 255, 255, 0.09);
+      --max: 1180px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0) 9rem),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .site-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .site-progress__bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), #ff7a45, var(--cyan));
+      transform-origin: 0 50%;
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 50;
+      width: 100%;
+      height: 64px;
+      backdrop-filter: blur(22px);
+      background: rgba(5, 5, 5, 0.58);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav__inner {
+      width: min(var(--max), calc(100% - 40px));
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .brand__mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background:
+        linear-gradient(135deg, rgba(255, 43, 69, 0.95), rgba(255, 214, 10, 0.8)),
+        #ff2b45;
+      box-shadow: 0 0 28px rgba(255, 43, 69, 0.42);
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: rgba(245, 245, 247, 0.72);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .nav__links a {
+      transition: color 220ms var(--ease);
+    }
+
+    .nav__links a:hover {
+      color: var(--text);
+    }
+
+    .nav__meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(245, 245, 247, 0.72);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .nav__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--green);
+      box-shadow: 0 0 16px rgba(52, 199, 89, 0.6);
+    }
+
+    .chapter-rail {
+      position: fixed;
+      right: 24px;
+      top: 50%;
+      z-index: 45;
+      display: grid;
+      gap: 12px;
+      transform: translateY(-50%);
+    }
+
+    .chapter-rail a {
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      outline: 0 solid rgba(255, 255, 255, 0);
+      transition: width 220ms var(--ease), background 220ms var(--ease), outline 220ms var(--ease);
+    }
+
+    .chapter-rail a.is-active {
+      width: 22px;
+      background: var(--text);
+      outline: 4px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .section {
+      position: relative;
+      min-height: 100svh;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .section__inner {
+      width: min(var(--max), calc(100% - 48px));
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 112px 0 92px;
+      display: grid;
+      align-items: center;
+      gap: 56px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .kicker {
+      margin: 0 0 16px;
+      color: rgba(245, 245, 247, 0.72);
+      font-size: clamp(15px, 1.45vw, 18px);
+      font-weight: 600;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1,
+    h2 {
+      max-width: 980px;
+      font-weight: 800;
+      letter-spacing: 0;
+      line-height: 0.96;
+    }
+
+    h1 {
+      margin-bottom: 22px;
+      font-size: clamp(56px, 12vw, 152px);
+    }
+
+    .hero h1 {
+      max-width: none;
+    }
+
+    .hero-title-line {
+      display: block;
+      color: transparent;
+      background: linear-gradient(115deg, #fff 8%, #ffd8df 34%, #ff375f 56%, #6dd5ff 86%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    h2 {
+      margin-bottom: 24px;
+      font-size: clamp(42px, 7.6vw, 104px);
+    }
+
+    h3 {
+      margin-bottom: 12px;
+      font-size: clamp(21px, 2.1vw, 32px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-bottom: 0;
+      color: rgba(245, 245, 247, 0.72);
+      font-size: clamp(19px, 2vw, 27px);
+      line-height: 1.42;
+      font-weight: 600;
+    }
+
+    .copy {
+      max-width: 630px;
+      margin-bottom: 0;
+      color: rgba(245, 245, 247, 0.72);
+      font-size: clamp(16px, 1.42vw, 19px);
+      line-height: 1.75;
+    }
+
+    .small {
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .gradient-text {
+      color: transparent;
+      background: linear-gradient(115deg, #fff 8%, #ffd8df 34%, #ff375f 56%, #6dd5ff 86%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero .gradient-text {
+      display: inline-block;
+    }
+
+    .hero .section__inner {
+      padding-top: 112px;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 3;
+      align-self: center;
+      padding-top: 10vh;
+    }
+
+    .hero__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      color: rgba(245, 245, 247, 0.8);
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.1;
+      backdrop-filter: blur(18px);
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5, 5, 5, 0.8), rgba(5, 5, 5, 0.18) 47%, rgba(5, 5, 5, 0.86)),
+        linear-gradient(180deg, rgba(5, 5, 5, 0.12), rgba(5, 5, 5, 0.96));
+      z-index: 2;
+    }
+
+    .stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.92;
+    }
+
+    .stage-grid {
+      position: absolute;
+      inset: auto -12vw 0;
+      height: 45vh;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 72px 72px;
+      transform: perspective(700px) rotateX(65deg);
+      transform-origin: bottom;
+      opacity: 0.15;
+    }
+
+    .dual {
+      grid-template-columns: minmax(0, 0.92fr) minmax(380px, 1.08fr);
+    }
+
+    .dual--reverse {
+      grid-template-columns: minmax(380px, 1.04fr) minmax(0, 0.96fr);
+    }
+
+    .dual h2,
+    .dual--reverse h2 {
+      font-size: clamp(38px, 4.15vw, 60px);
+      line-height: 1.02;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .metric {
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .metric__value {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--text);
+      font-size: clamp(28px, 3.8vw, 48px);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .metric__label {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .system-map {
+      position: relative;
+      min-height: 560px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.026)),
+        #08080a;
+      overflow: hidden;
+    }
+
+    .system-map::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1), transparent 92%);
+      opacity: 0.4;
+    }
+
+    .map-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(34vw, 280px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255, 43, 69, 0.22), rgba(255, 255, 255, 0.04) 44%, rgba(255, 255, 255, 0.01) 67%),
+        rgba(255, 255, 255, 0.035);
+      box-shadow: 0 0 80px rgba(255, 43, 69, 0.14), inset 0 0 44px rgba(255, 255, 255, 0.05);
+      transform: translate(-50%, -50%);
+    }
+
+    .map-core span {
+      text-align: center;
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .map-node {
+      position: absolute;
+      width: 168px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.072);
+      backdrop-filter: blur(18px);
+    }
+
+    .map-node strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+
+    .map-node span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .map-node:nth-child(2) { left: 10%; top: 14%; }
+    .map-node:nth-child(3) { right: 9%; top: 18%; }
+    .map-node:nth-child(4) { left: 8%; bottom: 17%; }
+    .map-node:nth-child(5) { right: 10%; bottom: 15%; }
+
+    .beam {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 36%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 43, 69, 0.86), transparent);
+      opacity: 0.54;
+      transform-origin: 0 50%;
+    }
+
+    .beam:nth-of-type(1) { transform: rotate(29deg); }
+    .beam:nth-of-type(2) { transform: rotate(151deg); }
+    .beam:nth-of-type(3) { transform: rotate(219deg); }
+    .beam:nth-of-type(4) { transform: rotate(331deg); }
+
+    .pool-visual {
+      min-height: 620px;
+      display: grid;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .pool-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 140px;
+      align-items: center;
+      gap: 18px;
+      min-height: 108px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.052);
+      overflow: hidden;
+    }
+
+    .pool-step::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: var(--flow, 22%);
+      background: linear-gradient(90deg, rgba(255, 43, 69, 0.24), transparent);
+      opacity: 0.75;
+    }
+
+    .pool-step > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pool-step__index {
+      color: rgba(245, 245, 247, 0.54);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+    }
+
+    .pool-step strong {
+      display: block;
+      margin-bottom: 7px;
+      font-size: clamp(19px, 2vw, 26px);
+    }
+
+    .pool-step span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .signal-meter {
+      justify-self: end;
+      width: 118px;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .signal-meter i {
+      display: block;
+      width: var(--meter, 46%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), #ff9f0a, var(--green));
+    }
+
+    .cover-lab {
+      position: relative;
+      min-height: 600px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cover-card {
+      position: relative;
+      width: min(390px, 82vw);
+      aspect-ratio: 0.75;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)),
+        #0b0b0d;
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .cover-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255, 43, 69, 0.25), transparent 34%),
+        linear-gradient(315deg, rgba(90, 200, 250, 0.16), transparent 38%);
+    }
+
+    .cover-card__grid {
+      position: absolute;
+      inset: 22px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 16px;
+    }
+
+    .cover-card__visual {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        rgba(255, 255, 255, 0.05);
+      background-size: 22px 22px;
+      overflow: hidden;
+    }
+
+    .cover-card__visual::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      top: 19%;
+      width: 76%;
+      height: 58%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      transform: rotate(-4deg);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+    }
+
+    .cover-card__title {
+      position: relative;
+      padding: 18px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(16px);
+    }
+
+    .cover-card__title strong {
+      display: block;
+      font-size: clamp(25px, 3vw, 36px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .cover-card__title span {
+      display: block;
+      margin-top: 10px;
+      color: rgba(245, 245, 247, 0.64);
+      font-size: 13px;
+    }
+
+    .lab-callout {
+      position: absolute;
+      width: 190px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.072);
+      backdrop-filter: blur(18px);
+      color: rgba(245, 245, 247, 0.78);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .lab-callout strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .lab-callout--one { left: 0; top: 8%; }
+    .lab-callout--two { right: 0; top: 42%; }
+    .lab-callout--three { left: 9%; bottom: 6%; }
+
+    .tag-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-self: stretch;
+      align-content: center;
+    }
+
+    .tag-column {
+      min-height: 420px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.048);
+    }
+
+    .tag-column h3 {
+      margin-bottom: 22px;
+      font-size: 22px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .tag-chip {
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      color: rgba(245, 245, 247, 0.76);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .tag-chip.is-hot {
+      border-color: rgba(255, 43, 69, 0.52);
+      background: rgba(255, 43, 69, 0.15);
+      color: #fff;
+    }
+
+    .feedback-stage {
+      position: relative;
+      min-height: 600px;
+      display: grid;
+      align-items: end;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.028)),
+        #08080a;
+      overflow: hidden;
+    }
+
+    .feedback-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 28%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .feedback-curve {
+      position: absolute;
+      inset: 8% 4% 20% 8%;
+    }
+
+    .feedback-curve svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .curve-path {
+      fill: none;
+      stroke: url(#curvePaint);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    .feedback-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: end;
+      gap: 14px;
+      min-height: 210px;
+    }
+
+    .feedback-bar {
+      position: relative;
+      min-height: 68px;
+      height: var(--height);
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, rgba(255, 43, 69, 0.88), rgba(255, 43, 69, 0.18));
+      transform-origin: 50% 100%;
+    }
+
+    .feedback-bar span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -34px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .flywheel {
+      position: relative;
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel {
+      position: relative;
+      width: min(540px, 86vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+      background:
+        conic-gradient(from 12deg, rgba(255, 43, 69, 0.22), rgba(90, 200, 250, 0.18), rgba(52, 199, 89, 0.15), rgba(255, 214, 10, 0.18), rgba(255, 43, 69, 0.22)),
+        rgba(255, 255, 255, 0.03);
+      box-shadow: inset 0 0 90px rgba(255, 255, 255, 0.035), 0 0 100px rgba(255, 43, 69, 0.08);
+    }
+
+    .wheel::before {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: inherit;
+      background: rgba(5, 5, 5, 0.82);
+    }
+
+    .wheel-core {
+      position: absolute;
+      inset: 34%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--text);
+      color: #050505;
+      font-size: clamp(18px, 2vw, 25px);
+      font-weight: 850;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .wheel-step {
+      position: absolute;
+      width: 154px;
+      padding: 13px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      background: rgba(5, 5, 5, 0.76);
+      backdrop-filter: blur(16px);
+      text-align: center;
+    }
+
+    .wheel-step strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .wheel-step span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .wheel-step:nth-child(2) { top: -2%; left: 50%; transform: translateX(-50%); }
+    .wheel-step:nth-child(3) { right: -2%; top: 50%; transform: translateY(-50%); }
+    .wheel-step:nth-child(4) { bottom: -2%; left: 50%; transform: translateX(-50%); }
+    .wheel-step:nth-child(5) { left: -2%; top: 50%; transform: translateY(-50%); }
+
+    .mistake-wall {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-content: center;
+    }
+
+    .mistake {
+      min-height: 180px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.048);
+    }
+
+    .mistake__no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 20px;
+      border-radius: 999px;
+      background: rgba(255, 43, 69, 0.17);
+      color: #ff9aaa;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mistake p {
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .check {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      min-height: 112px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.047);
+    }
+
+    .check__icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .check strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .check span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .finale {
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(5, 5, 5, 0), #050505 26%),
+        #050505;
+    }
+
+    .finale .section__inner {
+      justify-items: center;
+    }
+
+    .finale h2 {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .finale .lead {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .sources {
+      width: min(760px, 100%);
+      margin-top: 34px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .sources a {
+      color: rgba(245, 245, 247, 0.78);
+      border-bottom: 1px solid rgba(245, 245, 247, 0.22);
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .js .reveal,
+    .js .fade-up {
+      opacity: 0;
+      transform: translateY(34px);
+    }
+
+    .js .scale-in {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .js .pool-step,
+    .js .tag-column,
+    .js .mistake,
+    .js .check,
+    .js .metric {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+
+    .js .lab-callout {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .js .reveal,
+      .js .fade-up,
+      .js .scale-in,
+      .js .pool-step,
+      .js .tag-column,
+      .js .mistake,
+      .js .check,
+      .js .metric,
+      .js .lab-callout {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .dual,
+      .dual--reverse {
+        grid-template-columns: 1fr;
+      }
+
+      .dual--reverse .visual-first {
+        order: 2;
+      }
+
+      .dual--reverse .text-first {
+        order: 1;
+      }
+
+      .section__inner {
+        gap: 42px;
+      }
+
+      .system-map,
+      .pool-visual,
+      .cover-lab,
+      .feedback-stage,
+      .flywheel {
+        min-height: 520px;
+      }
+
+      .tag-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .tag-column {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav {
+        height: 56px;
+      }
+
+      .nav__inner {
+        width: calc(100% - 28px);
+      }
+
+      .nav__links {
+        display: none;
+      }
+
+      .nav__meta {
+        font-size: 11px;
+      }
+
+      .chapter-rail {
+        display: none;
+      }
+
+      .section__inner {
+        width: calc(100% - 32px);
+        padding: 86px 0 68px;
+      }
+
+      h1 {
+        font-size: clamp(50px, 16vw, 84px);
+      }
+
+      h2 {
+        font-size: clamp(38px, 12vw, 68px);
+      }
+
+      .lead {
+        font-size: 19px;
+      }
+
+      .metrics,
+      .mistake-wall,
+      .checklist {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        min-height: 120px;
+      }
+
+      .system-map {
+        min-height: 540px;
+      }
+
+      .map-core {
+        width: 210px;
+      }
+
+      .map-node {
+        width: 145px;
+        padding: 12px;
+      }
+
+      .map-node:nth-child(2) { left: 5%; top: 7%; }
+      .map-node:nth-child(3) { right: 5%; top: 15%; }
+      .map-node:nth-child(4) { left: 5%; bottom: 13%; }
+      .map-node:nth-child(5) { right: 5%; bottom: 6%; }
+
+      .pool-step {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .signal-meter {
+        justify-self: stretch;
+        width: 100%;
+      }
+
+      .cover-lab {
+        min-height: 620px;
+      }
+
+      .cover-card {
+        width: min(320px, 78vw);
+      }
+
+      .lab-callout {
+        width: 146px;
+        padding: 11px;
+        font-size: 12px;
+      }
+
+      .lab-callout--one { left: 0; top: 0; }
+      .lab-callout--two { right: 0; top: 48%; }
+      .lab-callout--three { left: 0; bottom: 0; }
+
+      .feedback-stage {
+        min-height: 480px;
+        padding: 16px;
+      }
+
+      .feedback-bars {
+        gap: 8px;
+      }
+
+      .feedback-bar span {
+        font-size: 11px;
+      }
+
+      .wheel {
+        width: min(330px, 88vw);
+      }
+
+      .wheel-step {
+        width: 128px;
+        padding: 11px 10px;
+      }
+
+      .wheel-step:nth-child(2) { top: -10%; }
+      .wheel-step:nth-child(3) { right: -9%; }
+      .wheel-step:nth-child(4) { bottom: -10%; }
+      .wheel-step:nth-child(5) { left: -9%; }
+    }
+
+    @media (max-width: 420px) {
+      .section__inner {
+        width: calc(100% - 28px);
+      }
+
+      .brand {
+        font-size: 13px;
+      }
+
+      .nav__meta span {
+        display: none;
+      }
+
+      .hero__meta {
+        gap: 8px;
+      }
+
+      .pill {
+        font-size: 12px;
+      }
+
+      .map-node {
+        width: 132px;
+      }
+
+      .lab-callout {
+        width: 134px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script>document.documentElement.classList.add("js");</script>
+  <div class="site-progress" aria-hidden="true"><div class="site-progress__bar"></div></div>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>小红书流量机制</span>
+      </a>
+      <nav class="nav__links" aria-label="章节导航">
+        <a href="#system">机制</a>
+        <a href="#cold-start">冷启动</a>
+        <a href="#cover">标题封面</a>
+        <a href="#flywheel">飞轮</a>
+        <a href="#checklist">清单</a>
+      </nav>
+      <div class="nav__meta"><span class="nav__dot" aria-hidden="true"></span><span>Operating Brief</span></div>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="页面进度">
+    <a href="#top" aria-label="开场"></a>
+    <a href="#system" aria-label="流量系统"></a>
+    <a href="#cold-start" aria-label="冷启动"></a>
+    <a href="#cover" aria-label="标题封面"></a>
+    <a href="#tags" aria-label="标签匹配"></a>
+    <a href="#feedback" aria-label="早期反馈"></a>
+    <a href="#flywheel" aria-label="爆款飞轮"></a>
+    <a href="#mistakes" aria-label="常见误区"></a>
+    <a href="#checklist" aria-label="检查清单"></a>
+  </nav>
+
+  <main>
+    <section id="top" class="section hero" data-section>
+      <div class="stage" aria-hidden="true">
+        <canvas id="stageCanvas"></canvas>
+        <div class="stage-grid"></div>
+      </div>
+      <div class="section__inner">
+        <div class="hero__content">
+          <p class="eyebrow reveal">CONTENT DISTRIBUTION SYSTEM</p>
+          <h1 class="reveal"><span class="gradient-text"><span class="hero-title-line">小红书</span><span class="hero-title-line">流量机制</span></span></h1>
+          <p class="lead reveal">让内容被看见，不靠运气。靠系统识别、早期信号、精准人群和持续复盘。</p>
+          <div class="hero__meta reveal">
+            <span class="pill">运营团队版</span>
+            <span class="pill">爆款方法论</span>
+            <span class="pill">单文件 HTML</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="system" class="section" data-section>
+      <div class="section__inner dual">
+        <div>
+          <p class="eyebrow fade-up">01 / THE SYSTEM</p>
+          <h2 class="fade-up">流量不是奖励。是测试结果。</h2>
+          <p class="copy fade-up">一篇笔记进入推荐，不是一次性被“判定爆不爆”。系统会先给它一个相近人群的小样本，再根据真实反馈决定是否扩大。</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__value">看见</span>
+              <span class="metric__label">封面、标题、场景承诺决定第一眼是否停下。</span>
+            </div>
+            <div class="metric">
+              <span class="metric__value">停留</span>
+              <span class="metric__label">内容结构、信息密度、前 3 秒决定是否继续看。</span>
+            </div>
+            <div class="metric">
+              <span class="metric__value">行动</span>
+              <span class="metric__label">收藏、评论、关注、转发让系统确认价值。</span>
+            </div>
+          </div>
+        </div>
+        <div class="system-map scale-in" aria-label="流量系统示意图">
+          <div class="map-core"><span>笔记<br>进入系统</span></div>
+          <div class="map-node"><strong>内容标签</strong><span>主题、场景、关键词、视觉线索</span></div>
+          <div class="map-node"><strong>人群标签</strong><span>兴趣、近期行为、互动偏好</span></div>
+          <div class="map-node"><strong>早期信号</strong><span>点击、停留、互动、负反馈</span></div>
+          <div class="map-node"><strong>分发决策</strong><span>扩大、换池、降速、停止</span></div>
+          <span class="beam"></span>
+          <span class="beam"></span>
+          <span class="beam"></span>
+          <span class="beam"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="cold-start" class="section" data-section>
+      <div class="section__inner dual--reverse">
+        <div class="pool-visual visual-first">
+          <div class="pool-step" style="--flow: 24%; --meter: 38%;">
+            <span class="pool-step__index">PHASE 01</span>
+            <div><strong>小样本验证</strong><span>先推给相近兴趣人群，观察第一批点击和停留。</span></div>
+            <div class="signal-meter"><i></i></div>
+          </div>
+          <div class="pool-step" style="--flow: 46%; --meter: 54%;">
+            <span class="pool-step__index">PHASE 02</span>
+            <div><strong>相似人群扩展</strong><span>信号稳定后，进入更宽的人群层级。</span></div>
+            <div class="signal-meter"><i></i></div>
+          </div>
+          <div class="pool-step" style="--flow: 68%; --meter: 72%;">
+            <span class="pool-step__index">PHASE 03</span>
+            <div><strong>跨圈层测试</strong><span>内容承诺足够清晰，才有机会突破原有标签。</span></div>
+            <div class="signal-meter"><i></i></div>
+          </div>
+          <div class="pool-step" style="--flow: 88%; --meter: 88%;">
+            <span class="pool-step__index">PHASE 04</span>
+            <div><strong>持续放大</strong><span>强互动与低负反馈共同支撑更长尾的分发。</span></div>
+            <div class="signal-meter"><i></i></div>
+          </div>
+        </div>
+        <div class="text-first">
+          <p class="eyebrow fade-up">02 / COLD START</p>
+          <h2 class="fade-up">第一轮，不是给大众看。</h2>
+          <p class="copy fade-up">冷启动的关键不是“系统给了多少流量”，而是第一批人是否像目标用户。他们的反应，会决定这篇笔记的下一跳。</p>
+          <p class="copy fade-up">所以运营动作要前置：选题要有明确人群，标题要有明确收益，正文要快速兑现承诺。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cover" class="section" data-section>
+      <div class="section__inner dual">
+        <div>
+          <p class="eyebrow fade-up">03 / ENTRY</p>
+          <h2 class="fade-up">封面和标题，是推荐系统的入口信号。</h2>
+          <p class="copy fade-up">爆款不是先被喜欢，再被点击。它先被理解，然后才有机会被喜欢。标题负责承诺，封面负责瞬间识别，首屏负责兑现。</p>
+          <div class="metrics">
+            <div class="metric"><span class="metric__value">承诺</span><span class="metric__label">这一条能帮谁，解决什么。</span></div>
+            <div class="metric"><span class="metric__value">证据</span><span class="metric__label">画面、数字、结果让承诺可信。</span></div>
+            <div class="metric"><span class="metric__value">差异</span><span class="metric__label">同类内容里，为什么先看你。</span></div>
+          </div>
+        </div>
+        <div class="cover-lab scale-in">
+          <div class="cover-card">
+            <div class="cover-card__grid">
+              <div class="cover-card__visual"></div>
+              <div class="cover-card__title">
+                <strong>3 秒内讲清价值</strong>
+                <span>不是更响，而是更准。</span>
+              </div>
+            </div>
+          </div>
+          <div class="lab-callout lab-callout--one"><strong>人群</strong>先说给谁看，再说你想说什么。</div>
+          <div class="lab-callout lab-callout--two"><strong>场景</strong>让用户瞬间判断：这和我有关。</div>
+          <div class="lab-callout lab-callout--three"><strong>结果</strong>用可感知结果替代抽象形容。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tags" class="section" data-section>
+      <div class="section__inner dual--reverse">
+        <div class="tag-matrix visual-first">
+          <div class="tag-column">
+            <h3>内容标签</h3>
+            <div class="tag-list">
+              <span class="tag-chip is-hot">选题</span>
+              <span class="tag-chip">关键词</span>
+              <span class="tag-chip">品类</span>
+              <span class="tag-chip">场景</span>
+              <span class="tag-chip">视觉元素</span>
+              <span class="tag-chip">正文语义</span>
+            </div>
+          </div>
+          <div class="tag-column">
+            <h3>人群标签</h3>
+            <div class="tag-list">
+              <span class="tag-chip is-hot">兴趣</span>
+              <span class="tag-chip">搜索行为</span>
+              <span class="tag-chip">近期互动</span>
+              <span class="tag-chip">消费阶段</span>
+              <span class="tag-chip">收藏偏好</span>
+              <span class="tag-chip">评论主题</span>
+            </div>
+          </div>
+          <div class="tag-column">
+            <h3>匹配结果</h3>
+            <div class="tag-list">
+              <span class="tag-chip is-hot">高相关点击</span>
+              <span class="tag-chip">高停留</span>
+              <span class="tag-chip">收藏</span>
+              <span class="tag-chip">评论</span>
+              <span class="tag-chip">关注</span>
+              <span class="tag-chip">二次传播</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-first">
+          <p class="eyebrow fade-up">04 / MATCHING</p>
+          <h2 class="fade-up">不是所有人都重要。对的人最重要。</h2>
+          <p class="copy fade-up">运营团队最容易误判的地方，是把曝光当成唯一目标。真正影响后续分发的，是内容标签和人群标签是否匹配。</p>
+          <p class="copy fade-up">一个清晰的账号，应当让系统越来越容易判断：你生产什么，服务谁，哪些人会对你持续行动。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="feedback" class="section" data-section>
+      <div class="section__inner dual">
+        <div>
+          <p class="eyebrow fade-up">05 / EARLY SIGNALS</p>
+          <h2 class="fade-up">早期反馈，是方向盘。</h2>
+          <p class="copy fade-up">点击率决定进入，停留决定理解，互动决定价值，负反馈决定边界。运营复盘不要只看最终数据，要看数据发生的顺序。</p>
+          <p class="copy fade-up">当点击高但停留低，问题多半在兑现；当停留高但互动低，问题多半在行动理由；当收藏高但关注低，账号定位需要更稳定。</p>
+        </div>
+        <div class="feedback-stage scale-in">
+          <div class="feedback-line"></div>
+          <div class="feedback-curve" aria-hidden="true">
+            <svg viewBox="0 0 600 300" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="curvePaint" x1="0%" x2="100%">
+                  <stop offset="0%" stop-color="#ff2b45"/>
+                  <stop offset="52%" stop-color="#ffd60a"/>
+                  <stop offset="100%" stop-color="#34c759"/>
+                </linearGradient>
+              </defs>
+              <path class="curve-path" d="M10,260 C110,245 150,205 210,185 C295,155 330,188 392,116 C458,38 520,58 590,28"/>
+            </svg>
+          </div>
+          <div class="feedback-bars">
+            <div class="feedback-bar" style="--height: 38%;"><span>点击</span></div>
+            <div class="feedback-bar" style="--height: 56%;"><span>停留</span></div>
+            <div class="feedback-bar" style="--height: 78%;"><span>收藏</span></div>
+            <div class="feedback-bar" style="--height: 92%;"><span>评论</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flywheel" class="section" data-section>
+      <div class="section__inner dual--reverse">
+        <div class="flywheel visual-first">
+          <div class="wheel">
+            <div class="wheel-core">爆款<br>飞轮</div>
+            <div class="wheel-step"><strong>清晰人群</strong><span>知道先给谁看</span></div>
+            <div class="wheel-step"><strong>强入口</strong><span>封面标题被理解</span></div>
+            <div class="wheel-step"><strong>高兑现</strong><span>正文承接承诺</span></div>
+            <div class="wheel-step"><strong>可复盘</strong><span>动作进入下一条</span></div>
+          </div>
+        </div>
+        <div class="text-first">
+          <p class="eyebrow fade-up">06 / FLYWHEEL</p>
+          <h2 class="fade-up">爆款不是单点技巧。是连续系统。</h2>
+          <p class="copy fade-up">标题、封面、正文、评论区、账号主页，不是独立组件。它们共同回答一个问题：用户为什么要把注意力交给你。</p>
+          <p class="copy fade-up">稳定增长的账号，不是每一条都爆。而是每一条都让系统更懂你，让团队更懂用户。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mistakes" class="section" data-section>
+      <div class="section__inner dual">
+        <div>
+          <p class="eyebrow fade-up">07 / RISKS</p>
+          <h2 class="fade-up">四个误区，会让流量提前停止。</h2>
+          <p class="copy fade-up">小红书运营不是追热点的速度比赛，而是“人群、价值、表达、复盘”的精度比赛。</p>
+        </div>
+        <div class="mistake-wall">
+          <div class="mistake"><span class="mistake__no">01</span><h3>把曝光当作成功</h3><p>曝光只是进入测试。没有停留和互动，扩大分发很难持续。</p></div>
+          <div class="mistake"><span class="mistake__no">02</span><h3>只改标题，不改内容</h3><p>标题提高点击，正文决定兑现。兑现不足会放大负反馈。</p></div>
+          <div class="mistake"><span class="mistake__no">03</span><h3>账号标签反复横跳</h3><p>短期追热点，长期让系统和用户都难以理解你。</p></div>
+          <div class="mistake"><span class="mistake__no">04</span><h3>只复盘爆文</h3><p>低表现笔记同样重要，它们告诉你哪类人群和承诺不成立。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checklist" class="section" data-section>
+      <div class="section__inner">
+        <div>
+          <p class="eyebrow fade-up">08 / OPERATING CHECKLIST</p>
+          <h2 class="fade-up">发出前，先过一遍系统。</h2>
+          <p class="lead fade-up">一篇笔记的增长潜力，通常在发布前就已经被决定了一半。</p>
+          <div class="checklist">
+            <div class="check"><span class="check__icon">✓</span><div><strong>人群清楚</strong><span>这一条写给谁？他们现在正在被什么问题卡住？</span></div></div>
+            <div class="check"><span class="check__icon">✓</span><div><strong>承诺具体</strong><span>标题是否能在 3 秒内说明看完能得到什么？</span></div></div>
+            <div class="check"><span class="check__icon">✓</span><div><strong>首屏兑现</strong><span>开头是否立即进入结果、方法或冲突，而不是铺垫？</span></div></div>
+            <div class="check"><span class="check__icon">✓</span><div><strong>结构可扫读</strong><span>用户不完整阅读，也能抓住核心观点和行动路径。</span></div></div>
+            <div class="check"><span class="check__icon">✓</span><div><strong>互动理由</strong><span>收藏、评论、关注分别有什么真实理由？</span></div></div>
+            <div class="check"><span class="check__icon">✓</span><div><strong>复盘口径</strong><span>发布后按点击、停留、互动、关注拆开看，不混在一起判断。</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="finale" class="section finale" data-section>
+      <div class="section__inner">
+        <p class="eyebrow fade-up">ONE MORE THING</p>
+        <h2 class="fade-up"><span class="gradient-text">流量会奖励清晰。</span></h2>
+        <p class="lead fade-up">清晰的人群。清晰的承诺。清晰的兑现。清晰的复盘。</p>
+        <p class="copy fade-up">这不是内部算法说明，而是一套基于公开规则、创作者可观察数据和运营实践的工作模型。用它减少玄学，用它提高每一条笔记的胜率。</p>
+        <div class="sources fade-up">
+          参考边界：Apple 官方页面审美方向参考
+          <a href="https://www.apple.com/apple-events/" target="_blank" rel="noreferrer">Apple Events</a>、
+          <a href="https://www.apple.com/iphone/" target="_blank" rel="noreferrer">Apple iPhone</a>、
+          <a href="https://developer.apple.com/design/resources/" target="_blank" rel="noreferrer">Apple Design Resources</a>；
+          小红书生态内容以
+          <a href="https://creator.xiaohongshu.com/" target="_blank" rel="noreferrer">小红书创作服务平台</a>
+          及公开社区规则为边界。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <style>
+      .reveal, .fade-up, .scale-in, .pool-step, .tag-column, .mistake, .check, .metric, .lab-callout {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    </style>
+  </noscript>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    (() => {
+      const canvas = document.getElementById("stageCanvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const particles = Array.from({ length: 82 }, (_, index) => ({
+        seed: index * 37.7,
+        speed: 0.00055 + (index % 7) * 0.00008,
+        radius: 0.18 + (index % 9) * 0.018,
+        offset: Math.random() * Math.PI * 2,
+        size: 1.1 + (index % 5) * 0.42,
+        hue: index % 5 === 0 ? "rgba(255, 43, 69," : index % 7 === 0 ? "rgba(90, 200, 250," : "rgba(255, 255, 255,"
+      }));
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, width, height);
+        const cx = width * 0.58;
+        const cy = height * 0.47;
+        const base = Math.min(width, height);
+
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        for (let ring = 0; ring < 7; ring += 1) {
+          const radiusX = base * (0.17 + ring * 0.075);
+          const radiusY = radiusX * (0.46 + ring * 0.018);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, radiusX, radiusY, -0.22, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.045 - ring * 0.003})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        particles.forEach((p) => {
+          const angle = time * p.speed + p.offset;
+          const rx = base * p.radius;
+          const ry = rx * 0.5;
+          const x = cx + Math.cos(angle) * rx;
+          const y = cy + Math.sin(angle) * ry - Math.sin(angle * 0.6) * 24;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = `${p.hue}${0.22 + (Math.sin(angle + p.seed) + 1) * 0.22})`;
+          ctx.fill();
+        });
+
+        const beam = ctx.createLinearGradient(width * 0.12, cy, width * 0.9, cy);
+        beam.addColorStop(0, "rgba(255, 43, 69, 0)");
+        beam.addColorStop(0.35, "rgba(255, 43, 69, 0.18)");
+        beam.addColorStop(0.62, "rgba(90, 200, 250, 0.16)");
+        beam.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.08);
+        ctx.fillStyle = beam;
+        ctx.fillRect(-width * 0.46, -1, width * 0.82, 2);
+        ctx.restore();
+
+        requestAnimationFrame(draw);
+      }
+
+      resizeCanvas();
+      requestAnimationFrame(draw);
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+
+      const progressBar = document.querySelector(".site-progress__bar");
+      const railLinks = Array.from(document.querySelectorAll(".chapter-rail a"));
+      const sections = Array.from(document.querySelectorAll("[data-section]"));
+
+      function setProgress() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+        progressBar.style.width = `${Math.max(0, Math.min(1, progress)) * 100}%`;
+
+        let active = 0;
+        sections.forEach((section, index) => {
+          const box = section.getBoundingClientRect();
+          if (box.top <= window.innerHeight * 0.42 && box.bottom >= window.innerHeight * 0.42) active = index;
+        });
+        railLinks.forEach((link, index) => link.classList.toggle("is-active", index === Math.min(active, railLinks.length - 1)));
+      }
+
+      window.addEventListener("scroll", setProgress, { passive: true });
+      setProgress();
+
+      if (!window.gsap || !window.ScrollTrigger) {
+        document.documentElement.classList.remove("js");
+        document.documentElement.dataset.motion = "fallback";
+        return;
+      }
+
+      document.documentElement.dataset.motion = "enhanced";
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.defaults({ ease: "power3.out", duration: 0.9 });
+
+      gsap.utils.toArray(".reveal").forEach((el, index) => {
+        gsap.to(el, { opacity: 1, y: 0, delay: index * 0.08, duration: 1.05 });
+      });
+
+      gsap.utils.toArray(".fade-up").forEach((el) => {
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 82%",
+            toggleActions: "play none none reverse"
+          }
+        });
+      });
+
+      gsap.utils.toArray(".scale-in").forEach((el) => {
+        gsap.to(el, {
+          opacity: 1,
+          scale: 1,
+          duration: 1.1,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 76%",
+            toggleActions: "play none none reverse"
+          }
+        });
+      });
+
+      const staggerGroups = [".metric", ".pool-step", ".tag-column", ".mistake", ".check", ".lab-callout"];
+      staggerGroups.forEach((selector) => {
+        gsap.utils.toArray(selector).forEach((el) => {
+          gsap.to(el, {
+            opacity: 1,
+            y: 0,
+            duration: 0.78,
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+              toggleActions: "play none none reverse"
+            }
+          });
+        });
+      });
+
+      gsap.to(".stage canvas", {
+        opacity: 0.34,
+        scale: 1.08,
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        }
+      });
+
+      gsap.to(".stage-grid", {
+        y: -80,
+        opacity: 0,
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        }
+      });
+
+      gsap.to(".beam", {
+        opacity: 0.95,
+        scaleX: 1.16,
+        stagger: 0.08,
+        repeat: -1,
+        yoyo: true,
+        duration: 1.8,
+        ease: "sine.inOut"
+      });
+
+      gsap.to(".curve-path", {
+        strokeDashoffset: 0,
+        scrollTrigger: {
+          trigger: ".feedback-stage",
+          start: "top 72%",
+          end: "center center",
+          scrub: 1
+        }
+      });
+
+      gsap.from(".feedback-bar", {
+        scaleY: 0.12,
+        opacity: 0.3,
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: ".feedback-stage",
+          start: "top 72%",
+          toggleActions: "play none none reverse"
+        }
+      });
+
+      gsap.to(".wheel", {
+        rotate: 18,
+        scrollTrigger: {
+          trigger: ".flywheel",
+          start: "top 80%",
+          end: "bottom 20%",
+          scrub: true
+        }
+      });
+
+      ScrollTrigger.matchMedia({
+        "(min-width: 900px)": function () {
+          gsap.utils.toArray(".section:not(.hero):not(.finale)").forEach((section) => {
+            ScrollTrigger.create({
+              trigger: section,
+              start: "top top",
+              end: "+=35%",
+              pin: section.querySelector(".section__inner"),
+              pinSpacing: true
+            });
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
